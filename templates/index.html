@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SMS & Email Spam Classifier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #ddd;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            height: 90vh;
+            padding: 40px;
+            background: linear-gradient(135deg, #1e1e1e, #2b2b2b);
+            border-radius: 18px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            line-height: 1.7;
+            color: #d0d0d0;
+            flex: 2;
+            font-size: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: 700;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            resize: none;
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            transition: all 0.3s;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 12px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+
+        .predict-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.35);
+        }
+
+        .predict-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .clear-btn {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #f1f1f1;
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .result {
+            display: none;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid transparent;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .result.show {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .result.spam {
+            border-left-color: #f44336;
+        }
+
+        .result.legitimate {
+            border-left-color: #4caf50;
+        }
+
+        .result-label {
+            color: #bbb;
+            font-weight: 600;
+        }
+
+        .result-text {
+            font-size: 2.3rem;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .result.spam .result-text {
+            color: #ff6b6b;
+        }
+
+        .result.legitimate .result-text {
+            color: #51cf66;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                height: auto;
+                padding: 24px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📧 Spam Classifier</h1>
+        <p class="subtitle">SMS & Email Detection System</p>
+
+        <div class="description">
+            Paste an SMS or email message below and the model will tell you if it's spam or legitimate.
+        </div>
+
+        <form method="POST" action="/predict" class="form-group">
+            <label for="message">Enter message:</label>
+            <textarea id="message" name="message" placeholder="Type or paste message here..."
+                rows="8">{{ message or "" }}</textarea>
+
+            <div class="button-group">
+                <button type="submit" class="predict-btn">🔍 Predict</button>
+                <button type="button" class="clear-btn" onclick="clearForm()">Clear</button>
+            </div>
+        </form>
+
+        <div id="result" class="result {% if prediction %}show {{ prediction }}{% endif %}">
+            <div class="result-label">Classification Result:</div>
+            <div class="result-text">
+                {% if prediction == 'spam' %}
+                ⚠️ SPAM
+                {% elif prediction == 'legitimate' %}
+                ✅ LEGITIMATE
+                {% else %}
+                <!-- no prediction yet -->
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function clearForm() {
+            document.getElementById('message').value = '';
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('message').focus();
+        }
+    </script>
+</body>
+
+</html>

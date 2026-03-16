@@ -1,0 +1,38 @@
+With an empty folder i cd-ed into the folder in the terminal
+
+1. Run python -m venv myenv
+
+- This will create the virtual environment for your model
+
+Next step is to activate the Scripts inside myenv that was created
+
+2. Run myenv\Scripts\activate
+
+Next step is to create a .gitignore file and add myenv file name in there since we dont want to send the myenv file to github
+
+Next step is to bring the models.pkl in this folder
+
+Next write your Flask code -> the app.python-> Flask is the library that is mainly used for creating websites
+
+3. Install all the required libraries as in app.py
+
+Use print("numpy", np.__version__) to get the version that your libraries actually are and then in the terminal install the libraries with their actual version
+
+so run pip install flask numpy==2.2.5 pandas==2.3.3 nltk==3.9.2 scikit-learn==1.8.0 (make sure it is scikit-learn and not sklearn)
+
+Finally u need to pip install gunicorn library with a version which will be used for deployment
+
+-These all libraries will be installed in our virtual environment not in global setting
+
+4. Write requirements.txt file becsause this is the file that render will see and know which libraries it will have to install in the server to run this project
+
+run this for this
+pip freeze > requirements.txt
+
+this creates the file with all library name and version
+
+Then run python app.py which will generate a link, open it and test if it works on your laptop
+
+If it work well we can move to the next step.
+
+Create a github repo with this repo
